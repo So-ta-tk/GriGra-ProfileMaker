@@ -10,6 +10,9 @@
 
   <title>ぐりぐらプロフメーカー</title>
   <link rel="stylesheet" href="style.css">
+  <script>
+  window.addEventListener("error", e => alert("エラー: " + e.message + " (" + (e.lineno || "?") + "行目)"));
+  </script>
 </head>
 <script src="https://cdn.jsdelivr.net/npm/@jaames/iro@5"></script>
 <body>
