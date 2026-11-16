@@ -787,7 +787,7 @@ function drawProfile(){
     ctx.textAlign ="center";
     ctx.font = " 20px sans-serif";
     ctx.fillText("製作： そーた @sugoku_pidahan",450,1182);
-    ctx.textAlign ="left"
+    ctx.textAlign ="left";
 }
 
 document.querySelectorAll('input[type="checkbox"]').forEach(checkbox => {
