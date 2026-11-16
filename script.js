@@ -786,7 +786,7 @@ function drawProfile(){
     ctx.fillStyle ="#0b0b0b4c";
     ctx.textAlign ="center";
     ctx.font = " 20px sans-serif";
-    ctx.fillText("製作： そーた @sugoku_pidahan,450,1182);
+    ctx.fillText("製作： そーた @sugoku_pidahan",450,1182);
     ctx.textAlign ="left"
 }
 
@@ -923,7 +923,7 @@ document.querySelectorAll(".mobile-tab").forEach(button => {
 (function setupThanks() {
     // ここに追加していく（xid は @ なしで書く）
     const contributors = [
-        { name: "れー さん", xid: "ray_tkl" },
+        { name: "れー｜くすぐり さん", xid: "ray_tkl" },
         { name: "Rio さん", xid: "gBL9IOForW33685" },
     ];
 
