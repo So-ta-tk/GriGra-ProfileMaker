@@ -10,6 +10,9 @@
 
   <title>ぐりぐらプロフメーカー</title>
   <link rel="stylesheet" href="style.css">
+  <script>
+  window.addEventListener("error", e => alert("エラー: " + e.message + " (" + (e.lineno || "?") + "行目)"));
+  </script>
 </head>
 <script src="https://cdn.jsdelivr.net/npm/@jaames/iro@5"></script>
 <body>
@@ -37,20 +40,6 @@
         <h2>プロフィールを編集</h2>
 
       <br><br>
-
-      <label for="xId">X ID（アイコン取得・任意）</label>
-      <div class="x-icon-row">
-        <input type="text" id="xId" placeholder="@なしで入力（例: sugoku_pidahan）">
-        <button type="button" id="fetchXIcon" class="x-icon-btn">取得</button>
-        <button type="button" id="clearXIcon" class="x-icon-btn is-secondary" hidden>削除</button>
-      </div>
-      <div class="x-icon-sub">
-        <label class="x-file-label">
-          画像ファイルから選ぶ
-          <input type="file" id="iconFile" accept="image/*" hidden>
-        </label>
-        <span id="xIconStatus" class="x-icon-status"></span>
-      </div>
 
       <label for="name">名前</label>
       <br>
