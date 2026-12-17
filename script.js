@@ -211,21 +211,61 @@ function drawProfile() {
     drawCard(ctx, 460, 420, 400, 736, 24, subColor); // 自己紹介 / フリースペース
 
     // ==================== 1. 基本プロフィール（元のレイアウト） ====================
+    // アイコン（取得済みの場合のみ描画）
+    if (profileAvatar) {
+        const cx = 120;
+        const cy = 114;
+        const radius = 50;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+        ctx.closePath();
+        ctx.clip();
+
+        // 画像の中央を正方形にトリミングして円内に描画
+        const imgW = profileAvatar.naturalWidth || profileAvatar.width;
+        const imgH = profileAvatar.naturalHeight || profileAvatar.height;
+        const side = Math.min(imgW, imgH);
+        const sx = (imgW - side) / 2;
+        const sy = (imgH - side) / 2;
+        ctx.drawImage(profileAvatar, sx, sy, side, side, cx - radius, cy - radius, radius * 2, radius * 2);
+        ctx.restore();
+
+        // 枠線
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+        ctx.strokeStyle = subColor;
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        ctx.restore();
+    }
+
     // 名前
     ctx.fillStyle = textColor;
-    const namePosition = { x: 80, y: 160, fontSize: 75 };
-    ctx.font = `bold ${namePosition.fontSize}px "${selectedFont}"`;
-    ctx.fillText(getValue("name"), namePosition.x, namePosition.y);
+    const nameVal = getValue("name");
+    if (profileAvatar) {
+        const nameX = 188;
+        const nameY = 144;
+        const nameWidth = drawFittedText(ctx, nameVal, nameX, nameY, 325, 68, selectedFont, true, "left");
+        const lineEnd = Math.min(nameX + Math.max(nameWidth + 10, 140), 515);
+        drawLine(ctx, [nameX, nameY + 6], [lineEnd, nameY + 6], subColor, 5, 0.5);
+    } else {
+        const namePosition = { x: 80, y: 160, fontSize: 75 };
+        ctx.font = `bold ${namePosition.fontSize}px "${selectedFont}"`;
+        ctx.fillText(nameVal, namePosition.x, namePosition.y);
 
-    const namelen = countChars(getValue("name"));
-    drawLine(
-        ctx,
-        [namePosition.x + 2, namePosition.y + 5],
-        [namePosition.x + 5 + namelen * namePosition.fontSize / 2, namePosition.y + 5],
-        subColor,
-        5,
-        0.5
-    );
+        const namelen = countChars(nameVal);
+        drawLine(
+            ctx,
+            [namePosition.x + 2, namePosition.y + 5],
+            [namePosition.x + 5 + namelen * namePosition.fontSize / 2, namePosition.y + 5],
+            subColor,
+            5,
+            0.5
+        );
+    }
 
     // 年齢
     ctx.font = "20px sans-serif";
@@ -551,12 +591,141 @@ function drawProfile() {
     ctx.textAlign = "left";
 }
 
+let profileAvatar = null;
+
 document.querySelectorAll("input, select, textarea").forEach(element => {
-    if (element.id === "generate" || element.id === "fontSelect") return;
+    if (
+        element.id === "generate" ||
+        element.id === "fontSelect" ||
+        element.id === "xId" ||
+        element.id === "iconFile"
+    ) return;
 
     element.addEventListener("input", drawProfileWithFont);
     element.addEventListener("change", drawProfileWithFont);
 });
+
+// ===== Xアイコン取得 & ローカル画像読み込み（GitHub Pages対応・CORS安全） =====
+(function setupXAvatar() {
+    const xIdInput = document.getElementById("xId");
+    const fetchBtn = document.getElementById("fetchXIcon");
+    const clearBtn = document.getElementById("clearXIcon");
+    const fileInput = document.getElementById("iconFile");
+    const statusEl = document.getElementById("xIconStatus");
+    if (!xIdInput || !fetchBtn || !clearBtn || !fileInput || !statusEl) return;
+
+    function setStatus(message, isError = false) {
+        statusEl.textContent = message;
+        statusEl.classList.toggle("is-error", isError);
+    }
+
+    function extractUsername(raw) {
+        let text = raw.trim();
+        if (!text) return "";
+        text = text.replace(/^https?:\/\/(www\.)?(x\.com|twitter\.com)\//i, "");
+        text = text.split(/[/?#]/)[0];
+        text = text.replace(/^@+/, "");
+        return text;
+    }
+
+    function loadCorsSafeImage(url) {
+        return new Promise((resolve, reject) => {
+            const img = new Image();
+            img.crossOrigin = "anonymous";
+            img.onload = () => {
+                // Canvas保存時にTainted Canvasにならないか事前チェック
+                try {
+                    const testCanvas = document.createElement("canvas");
+                    testCanvas.width = 16;
+                    testCanvas.height = 16;
+                    const testCtx = testCanvas.getContext("2d");
+                    testCtx.drawImage(img, 0, 0, 16, 16);
+                    testCanvas.toDataURL();
+                    resolve(img);
+                } catch (err) {
+                    reject(err);
+                }
+            };
+            img.onerror = () => reject(new Error("Image load failed"));
+            img.src = url;
+        });
+    }
+
+    async function fetchAvatar() {
+        const username = extractUsername(xIdInput.value);
+        if (!username) {
+            setStatus("X IDを入力してください", true);
+            return;
+        }
+
+        xIdInput.value = username;
+        fetchBtn.disabled = true;
+        setStatus("アイコンを取得中...");
+
+        const encoded = encodeURIComponent(username);
+        const candidates = [
+            `https://unavatar.io/x/${encoded}?fallback=false`,
+            `https://unavatar.io/twitter/${encoded}?fallback=false`
+        ];
+
+        let loaded = null;
+        for (const url of candidates) {
+            try {
+                loaded = await loadCorsSafeImage(url);
+                break;
+            } catch {
+                // 次の候補を試す
+            }
+        }
+
+        fetchBtn.disabled = false;
+
+        if (loaded) {
+            profileAvatar = loaded;
+            clearBtn.hidden = false;
+            setStatus(`@${username} のアイコンを表示中`);
+            drawProfile();
+        } else {
+            setStatus("取得できませんでした。ID確認か画像ファイルをお試しください", true);
+        }
+    }
+
+    fetchBtn.addEventListener("click", fetchAvatar);
+    xIdInput.addEventListener("keydown", e => {
+        if (e.key === "Enter") {
+            e.preventDefault();
+            fetchAvatar();
+        }
+    });
+
+    clearBtn.addEventListener("click", () => {
+        profileAvatar = null;
+        fileInput.value = "";
+        clearBtn.hidden = true;
+        setStatus("");
+        drawProfile();
+    });
+
+    fileInput.addEventListener("change", () => {
+        const file = fileInput.files && fileInput.files[0];
+        if (!file) return;
+
+        const objectUrl = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+            URL.revokeObjectURL(objectUrl);
+            profileAvatar = img;
+            clearBtn.hidden = false;
+            setStatus("選択した画像を表示中");
+            drawProfile();
+        };
+        img.onerror = () => {
+            URL.revokeObjectURL(objectUrl);
+            setStatus("画像の読み込みに失敗しました", true);
+        };
+        img.src = objectUrl;
+    });
+})();
 
 drawProfileWithFont();
 fontSelect.addEventListener("change", drawProfileWithFont);
