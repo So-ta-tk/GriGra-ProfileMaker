@@ -425,7 +425,7 @@ function drawProfile_devide_two() {
     // ==================== 2. 左列：部位・プレイ・連絡手段（縦並び） ====================
     const leftCenterX = 242.5;
     drawPillTitle(ctx, "部位のOK・NG", leftCenterX, 432, 300, 36, mainColor, 23);
-
+    drawLine(ctx,[450,500],[450,875],subColor,2,1);
     // 部位
     const partsRows = [
         ["頭", "耳", "首"],
