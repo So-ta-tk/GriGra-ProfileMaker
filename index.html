@@ -10,9 +10,6 @@
 
   <title>ぐりぐらプロフメーカー</title>
   <link rel="stylesheet" href="style.css">
-  <script>
-  window.addEventListener("error", e => alert("エラー: " + e.message + " (" + (e.lineno || "?") + "行目)"));
-  </script>
 </head>
 <script src="https://cdn.jsdelivr.net/npm/@jaames/iro@5"></script>
 <body>
@@ -30,7 +27,7 @@
 
   <!-- スマホ用：編集 / プレビュー切り替え（画面下に固定） -->
   <nav class="mobile-tabs" aria-label="表示切り替え">
-    <button type="button" class="mobile-tab is-active" data-view="edit">✎ 編集</button>
+    <button type="button" class="mobile-tab is:-active" data-view="edit">✎ 編集</button>
     <button type="button" class="mobile-tab" data-view="preview">▣ プレビュー・保存</button>
   </nav>
 
@@ -38,8 +35,21 @@
 
     <section class="input-panel">
         <h2>プロフィールを編集</h2>
+        <br>
 
-      <br><br>
+      <label for="xId">X ID（アイコン取得・任意）</label>
+      <div class="x-icon-row">
+        <input type="text" id="xId" placeholder="@なしで入力（例: sugoku_pidahan）">
+        <button type="button" id="fetchXIcon" class="x-icon-btn">取得</button>
+        <button type="button" id="clearXIcon" class="x-icon-btn is-secondary" hidden>削除</button>
+      </div>
+      <div class="x-icon-sub">
+        <label class="x-file-label">
+          画像ファイルから選ぶ
+          <input type="file" id="iconFile" accept="image/*" hidden>
+        </label>
+        <span id="xIconStatus" class="x-icon-status"></span>
+      </div>
 
       <label for="name">名前</label>
       <br>
@@ -509,6 +519,16 @@
 
   <section class="preview-panel">
     <h2>プレビュー</h2>
+    <br>
+    <label class="layout">レイアウト</label>
+    <div class="layoutselect">
+      <select id="select-layout">
+        <option value="default">デフォルト</option>
+        <option value="devide_two">縦割り</option>
+      </select>
+    </div>
+    
+    <br><br>
 
     <div class="canvas-wrapper">
         <canvas id="profileCanvas" width="900" height="1200"></canvas>
