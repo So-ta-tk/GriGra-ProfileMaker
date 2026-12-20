@@ -1079,7 +1079,7 @@ function drawProfile_default(){
     ctx.fillStyle = mainColor;
     ctx.fillText("＜ 部位やプレイについて ＞",70,890);
 
-    drawLine(ctx,[70+13*22,885],[825,885],mainColor,2,alpha=1);
+
 
     const tastetext = document.getElementById("taste_other").value;
     const tlines = tastetext.split("\n");
@@ -1288,7 +1288,6 @@ function drawProfile_default(){
             x += textWidth + contactPosition.itemGap + contactPosition.gap;
         });
     });
-
     ctx.fillStyle ="#0b0b0b4c";
     ctx.textAlign ="center";
     ctx.font = " 20px sans-serif";
