@@ -78,6 +78,74 @@ body {
     font-size: 14px;
 }
 
+/* Xアイコン取得欄 */
+.x-icon-row {
+    display: flex;
+    gap: 8px;
+    align-items: stretch;
+}
+
+.x-icon-row input {
+    flex: 1;
+    min-width: 0;
+}
+
+.x-icon-btn {
+    flex: 0 0 auto;
+    padding: 0 16px;
+    border: none;
+    border-radius: 8px;
+    background-color: #756783;
+    color: #fff;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.x-icon-btn:hover {
+    opacity: 0.9;
+}
+
+.x-icon-btn.is-secondary {
+    background-color: #e6e2ea;
+    color: #444;
+}
+
+.x-icon-sub {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-top: 6px;
+}
+
+.input-panel .x-file-label {
+    display: inline-block;
+    margin: 0;
+    padding: 4px 10px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    background-color: #fafafa;
+    font-size: 12px;
+    font-weight: normal;
+    color: #555;
+    cursor: pointer;
+}
+
+.input-panel .x-file-label:hover {
+    background-color: #f0edf3;
+}
+
+.x-icon-status {
+    font-size: 12px;
+    color: #666;
+}
+
+.x-icon-status.is-error {
+    color: #c65b65;
+}
+
 /* タグを折り返して並べる */
 .parts_list,
 .play_situation {
@@ -388,6 +456,53 @@ h1 {
     line-height: 1.6;
 }
 
+/* レイアウト */
+.layout {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #444;
+  letter-spacing: 0.04em;
+}
+
+.layoutselect {
+  position: relative;
+  display: inline-block;
+  min-width: 180px;
+}
+
+.layoutselect select {
+  width: 100%;
+  padding: 10px 40px 10px 14px;
+  font-size: 14px;
+  color: #222;
+  background-color: #fff;
+  border: 1px solid #d0d5dd;
+  border-radius: 8px;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
+  cursor: pointer;
+
+  /* ブラウザ標準の矢印を消して自前の矢印を付ける */
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path d='M1 1.5l5 5 5-5' fill='none' stroke='%23667085' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.layoutselect select:hover {
+  border-color: #98a2b3;
+}
+
+.layoutselect select:focus {
+  outline: none;
+  border-color: #4f7cff;
+  box-shadow: 0 0 0 3px rgba(79, 124, 255, 0.2);
+}
 /* PCでは切り替えタブは表示しない */
 .mobile-tabs {
     display: none;
