@@ -80,6 +80,20 @@ async function drawProfileWithFont() {
     drawProfile();
 }
 
+function wrapText(str, max = 18) {
+    return str
+        .split("\n")
+        .map(line => {
+            const chars = [...line];
+            const parts = [];
+            for (let i = 0; i < chars.length; i += max) {
+                parts.push(chars.slice(i, i + max).join(""));
+            }
+            return parts.length ? parts.join("\n") : "";
+        })
+        .join("\n");
+}
+
 function wrapTextByWidth(ctx, str, maxWidth) {
     if (!str) return [];
     const lines = [];
@@ -244,11 +258,6 @@ function drawMark(ctx, mark, centerX, y, textWidth, fontSize, textColor, gap) {
     }
 
     ctx.restore();
-    ctx.fillStyle ="#0b0b0b4c";
-    ctx.textAlign ="center";
-    ctx.font = " 20px sans-serif";
-    ctx.fillText("製作： そーた @sugoku_pidahan",450,1182);
-    ctx.textAlign ="left";
 }
 
 // =========================ボタンを押したときに画像を生成==================
@@ -456,6 +465,8 @@ function drawProfile_devide_two() {
         row.forEach((option, i) => {
             const w = widths[i];
             const cx = x + w / 2;
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
             ctx.fillStyle = mainColor;
             ctx.fillText(option, cx, y);
             if (selectedLikeParts.includes(option)) {
@@ -505,6 +516,8 @@ function drawProfile_devide_two() {
         row.forEach((option, i) => {
             const w = widths[i];
             const cx = x + w / 2;
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
             ctx.fillStyle = mainColor;
             ctx.fillText(option, cx, y);
             if (selectedLikeSitu.includes(option)) {
@@ -559,6 +572,8 @@ function drawProfile_devide_two() {
             else if (value === "仲良くなってから") mark = "△";
             else if (value === "歓迎") mark = "◎";
 
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
             ctx.fillStyle = mainColor;
             ctx.fillText(option, cx, y);
 
