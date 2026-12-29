@@ -34,8 +34,73 @@
   <div class="profile-maker">
 
     <section class="input-panel">
-        <h2>プロフィールを編集</h2>
-        <br>
+    <h2>プロフィールを編集</h2>
+    <br>
+    <br>
+    <label class="layout">レイアウト</label>
+    <div class="layoutselect">
+      <select id="select-layout" hidden>
+        <option value="default">デフォルト</option>
+        <option value="devide_two">縦割り</option>
+      </select>
+      <button type="button" id="layoutPickerBtn" class="layout-picker-btn" aria-haspopup="dialog" aria-controls="layoutDialog">
+        <span id="layoutCurrentLabel">デフォルト</span>
+        <span class="layout-picker-arrow">▾</span>
+      </button>
+    </div>
+
+    <dialog id="layoutDialog" class="layout-dialog" aria-labelledby="layoutDialogTitle">
+      <h2 id="layoutDialogTitle">レイアウトを選択</h2>
+      <div class="layout-options">
+        <button type="button" class="layout-card is-selected" data-layout="default">
+          <div class="layout-thumb" aria-hidden="true">
+            <svg viewBox="0 0 180 240" xmlns="http://www.w3.org/2000/svg">
+              <rect width="180" height="240" rx="8" fill="#f1eff2"/>
+              <rect x="10" y="10" width="160" height="68" rx="6" fill="#fff" stroke="#a69bb1" stroke-width="1.5"/>
+              <rect x="18" y="22" width="60" height="12" rx="3" fill="#756783" opacity="0.25"/>
+              <rect x="108" y="18" width="52" height="20" rx="3" fill="#756783" opacity="0.2"/>
+              <rect x="108" y="44" width="52" height="24" rx="3" fill="#756783" opacity="0.15"/>
+              <rect x="10" y="84" width="160" height="104" rx="6" fill="#fff" stroke="#a69bb1" stroke-width="1.5"/>
+              <line x1="90" y1="94" x2="90" y2="178" stroke="#a69bb1" stroke-width="1.5"/>
+              <rect x="18" y="92" width="64" height="12" rx="3" fill="#756783"/>
+              <rect x="98" y="92" width="64" height="12" rx="3" fill="#756783"/>
+              <rect x="18" y="112" width="64" height="54" rx="3" fill="#756783" opacity="0.12"/>
+              <rect x="98" y="112" width="64" height="54" rx="3" fill="#756783" opacity="0.12"/>
+              <rect x="10" y="194" width="160" height="36" rx="6" fill="#fff" stroke="#a69bb1" stroke-width="1.5"/>
+              <rect x="18" y="202" width="44" height="10" rx="3" fill="#756783"/>
+              <rect x="122" y="200" width="40" height="24" rx="3" fill="#756783" opacity="0.15"/>
+            </svg>
+          </div>
+          <span class="layout-card-title">デフォルト</span>
+          <span class="layout-card-desc">部位・プレイが左右、自己紹介が下段</span>
+        </button>
+
+        <button type="button" class="layout-card" data-layout="devide_two">
+          <div class="layout-thumb" aria-hidden="true">
+            <svg viewBox="0 0 180 240" xmlns="http://www.w3.org/2000/svg">
+              <rect width="180" height="240" rx="8" fill="#f1eff2"/>
+              <rect x="10" y="10" width="160" height="68" rx="6" fill="#fff" stroke="#a69bb1" stroke-width="1.5"/>
+              <rect x="18" y="22" width="60" height="12" rx="3" fill="#756783" opacity="0.25"/>
+              <rect x="108" y="18" width="52" height="20" rx="3" fill="#756783" opacity="0.2"/>
+              <rect x="108" y="44" width="52" height="24" rx="3" fill="#756783" opacity="0.15"/>
+              <rect x="10" y="84" width="78" height="146" rx="6" fill="#fff" stroke="#a69bb1" stroke-width="1.5"/>
+              <rect x="18" y="92" width="62" height="10" rx="3" fill="#756783"/>
+              <rect x="18" y="106" width="62" height="30" rx="3" fill="#756783" opacity="0.12"/>
+              <rect x="18" y="142" width="62" height="10" rx="3" fill="#756783"/>
+              <rect x="18" y="156" width="62" height="34" rx="3" fill="#756783" opacity="0.12"/>
+              <rect x="18" y="196" width="62" height="10" rx="3" fill="#756783"/>
+              <rect x="18" y="210" width="62" height="14" rx="3" fill="#756783" opacity="0.12"/>
+              <rect x="92" y="84" width="78" height="146" rx="6" fill="#fff" stroke="#a69bb1" stroke-width="1.5"/>
+              <rect x="100" y="92" width="62" height="14" rx="3" fill="#756783"/>
+              <rect x="100" y="114" width="62" height="106" rx="3" fill="#756783" opacity="0.12"/>
+            </svg>
+          </div>
+          <span class="layout-card-title">縦割り</span>
+          <span class="layout-card-desc">OK・NGを左にまとめ、自己紹介を広く</span>
+        </button>
+      </div>
+      <button type="button" id="layoutClose" class="thanks-close">閉じる</button>
+    </dialog>
 
       <label for="xId">X ID（アイコン取得・任意）</label>
       <div class="x-icon-row">
@@ -464,11 +529,13 @@
       </div>
       <br><br>
 
-      <label for="taste_other">プレイや部位に関してコメント</label>
-      <br>
-      <textarea id="taste_other" rows="2"></textarea>
-      <br>
-      <br>
+      <div id="tasteOtherGroup">
+        <label for="taste_other">プレイや部位に関してコメント</label>
+        <br>
+        <textarea id="taste_other" rows="2"></textarea>
+        <br>
+        <br>
+      </div>
 <!-- 色・フォントはプレビュー側で変更します（fontSelectは内部用に非表示で保持） -->
 <select id="fontSelect" hidden>
     <optgroup label="手書き風">
@@ -519,14 +586,6 @@
 
   <section class="preview-panel">
     <h2>プレビュー</h2>
-    <br>
-    <label class="layout">レイアウト</label>
-    <div class="layoutselect">
-      <select id="select-layout">
-        <option value="default">デフォルト</option>
-        <option value="devide_two">縦割り</option>
-      </select>
-    </div>
     
     <br><br>
 

@@ -141,7 +141,14 @@ function drawPillTitle(ctx, text, centerX, topY, width, height, bgColor, fontSiz
     ctx.font = `bold ${fontSize}px sans-serif`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText(text, centerX, topY + height / 2 + 1);
+
+    const lines = String(text).split("\n");
+    const lineHeight = fontSize * 1.25;
+    const startY = topY + height / 2 + 1 - ((lines.length - 1) * lineHeight) / 2;
+    lines.forEach((line, index) => {
+        ctx.fillText(line.trim(), centerX, startY + index * lineHeight);
+    });
+
     ctx.restore();
 }
 
@@ -590,22 +597,22 @@ function drawProfile_devide_two() {
 
     // ==================== 3. 右列：自己紹介 / フリースペース ====================
     const rightCenterX = 660;
-    drawPillTitle(ctx, "自己紹介 / フリースペース", rightCenterX, 434, 340, 42, mainColor, 23);
+    drawPillTitle(ctx, "自己紹介・その他趣味\n/ フリースペース", rightCenterX, 432, 340, 68, mainColor, 22);
 
     const selfIntroText = getValue("introduction");
     let introLineHeight = 36;
     ctx.font = `26px "${selectedFont}", sans-serif`;
     let introLines = wrapTextByWidth(ctx, selfIntroText, 348);
-    if (introLines.length > 17) {
+    if (introLines.length > 16) {
         introLineHeight = 28;
         ctx.font = `21px "${selectedFont}", sans-serif`;
-        introLines = wrapTextByWidth(ctx, selfIntroText, 348).slice(0, 22);
+        introLines = wrapTextByWidth(ctx, selfIntroText, 348).slice(0, 21);
     }
     ctx.fillStyle = textColor;
     ctx.textAlign = "left";
     ctx.textBaseline = "top";
     introLines.forEach((line, index) => {
-        ctx.fillText(line, 486, 496 + index * introLineHeight);
+        ctx.fillText(line, 486, 516 + index * introLineHeight);
     });
 
     // フッター
@@ -1314,6 +1321,11 @@ function drawProfile() {
     const select = document.getElementById("select-layout") || document.getElementById("widever");
     const layout = select ? select.value : "default";
 
+    const tasteOtherGroup = document.getElementById("tasteOtherGroup");
+    if (tasteOtherGroup) {
+        tasteOtherGroup.hidden = layout === "devide_two";
+    }
+
     if (layout === "default") {
         drawProfile_default();
     } else if (layout === "devide_two") {
@@ -1554,6 +1566,47 @@ document.getElementById("downloadImage").addEventListener("click", function () {
     });
 
     updateSelected();
+})();
+
+// ===== レイアウト選択：画像付きポップアップ =====
+(function setupLayoutPicker() {
+    const select = document.getElementById("select-layout");
+    const openBtn = document.getElementById("layoutPickerBtn");
+    const currentLabel = document.getElementById("layoutCurrentLabel");
+    const dialog = document.getElementById("layoutDialog");
+    const closeBtn = document.getElementById("layoutClose");
+    if (!select || !openBtn || !currentLabel || !dialog || !closeBtn) return;
+
+    const cards = dialog.querySelectorAll(".layout-card");
+
+    function syncUI() {
+        const currentOption = select.options[select.selectedIndex];
+        currentLabel.textContent = currentOption ? currentOption.textContent : "";
+        cards.forEach(card => {
+            card.classList.toggle("is-selected", card.dataset.layout === select.value);
+        });
+    }
+
+    openBtn.addEventListener("click", () => {
+        syncUI();
+        dialog.showModal();
+    });
+
+    closeBtn.addEventListener("click", () => dialog.close());
+    dialog.addEventListener("click", e => {
+        if (e.target === dialog) dialog.close();
+    });
+
+    cards.forEach(card => {
+        card.addEventListener("click", () => {
+            select.value = card.dataset.layout;
+            syncUI();
+            drawProfileWithFont();
+            dialog.close();
+        });
+    });
+
+    syncUI();
 })();
 
 // ===== スマホ用：編集 / プレビュー の切り替え =====
